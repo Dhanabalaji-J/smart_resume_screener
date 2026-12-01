@@ -9,7 +9,10 @@ const router = express.Router();
 
 // Store uploaded files in uploads folder
 const upload = multer({
-    dest: "uploads/"
+    dest: "uploads/",
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    }
 });
 
 // Upload resume
