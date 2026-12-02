@@ -17,52 +17,55 @@ const upload = multer({
 
 // Upload resume
 router.post("/upload", upload.single("resume"), async (req, res) => {
-    try {
-        if (!req.file) {
-            return res.status(400).json({
-                status: "error",
-                message: "Please upload a resume PDF"
-            });
-        }
+    if (!req.file) {
+        return res.status(400).json({
+            status: "error",
+            message: "Please upload a resume PDF"
+        });
+    }
 
+    let parser;
+
+    try {
         // Read uploaded PDF
         const dataBuffer = fs.readFileSync(req.file.path);
 
         // Create PDF parser
-        const parser = new PDFParse({
+        parser = new PDFParse({
             data: dataBuffer
         });
 
         // Extract text
         const result = await parser.getText();
-
-        // Free parser resources
-        await parser.destroy();
-
         const parsedResume = parseResume(result.text);
 
-            res.json({
-                status: "success",
-                message: "Resume uploaded and parsed successfully",
-                fileName: req.file.originalname,
-
-                extractedText: result.text,
-
-                parsedResume: parsedResume
-            });
+        return res.json({
+            status: "success",
+            message: "Resume uploaded and parsed successfully",
+            fileName: req.file.originalname,
+            extractedText: result.text,
+            parsedResume
+        });
 
     } catch (error) {
         console.error("PDF processing error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             status: "error",
             message: "Failed to process resume",
             error: error.message
         });
     } finally {
+        // Release parser resources even when extraction or parsing fails.
+        if (parser) {
+            await parser.destroy().catch(error => {
+                console.error("PDF parser cleanup failed:", error.message);
+            });
+        }
+
         // Uploaded PDFs are temporary input only; never leave them on disk.
         if (req.file?.path) {
-            fs.promises.unlink(req.file.path).catch(() => {});
+            await fs.promises.unlink(req.file.path).catch(() => {});
         }
     }
 });
