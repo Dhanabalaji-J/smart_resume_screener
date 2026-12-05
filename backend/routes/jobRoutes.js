@@ -14,10 +14,10 @@ router.post("/analyze", (req, res) => {
 
     try {
 
-        const { jobDescription } = req.body;
+        const { jobDescription } = req.body || {};
 
-        // Check if job description exists
-        if (!jobDescription || jobDescription.trim() === "") {
+        // Check if job description is valid text
+        if (typeof jobDescription !== "string" || jobDescription.trim() === "") {
             return res.status(400).json({
                 status: "error",
                 message: "Job description is required"
@@ -73,14 +73,14 @@ router.post("/match", authenticateToken, async (req, res) => {
             jobDescription
         } = req.body;
 
-        if (!resume) {
+        if (!resume || typeof resume !== "object" || Array.isArray(resume)) {
             return res.status(400).json({
                 status: "error",
                 message: "Resume data is required"
             });
         }
 
-        if (!jobDescription || jobDescription.trim() === "") {
+        if (typeof jobDescription !== "string" || jobDescription.trim() === "") {
             return res.status(400).json({
                 status: "error",
                 message: "Job description is required"
