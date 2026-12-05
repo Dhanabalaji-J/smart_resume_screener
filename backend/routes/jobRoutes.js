@@ -71,7 +71,7 @@ router.post("/match", authenticateToken, async (req, res) => {
             name,
             resume,
             jobDescription
-        } = req.body;
+        } = req.body || {};
 
         if (!resume || typeof resume !== "object" || Array.isArray(resume)) {
             return res.status(400).json({
