@@ -29,7 +29,15 @@ module.exports = async function authenticateToken(req, res, next) {
     }
 
     const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (!session.userId || !session.exp || session.exp <= Math.floor(Date.now() / 1000)) {
+    if (
+      !session ||
+      typeof session !== "object" ||
+      Array.isArray(session) ||
+      typeof session.userId !== "string" ||
+      !/^[a-f\d]{24}$/i.test(session.userId) ||
+      !Number.isSafeInteger(session.exp) ||
+      session.exp <= Math.floor(Date.now() / 1000)
+    ) {
       return res.status(401).json({ status: "error", message: "Your session has expired. Please sign in again." });
     }
 
