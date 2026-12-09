@@ -37,7 +37,7 @@ function AuthPage({ onAuthenticated }) {
       });
       onAuthenticated(response.data);
     } catch (err) {
-      setError(err.response?.data?.message || "We couldn't complete that request. Please try again.");
+      setError(err.response?.data?.message || (err.response?.status === 401 ? "Incorrect email or password. Check your details or reset your password." : "We couldn't complete that request. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -86,15 +86,15 @@ function AuthPage({ onAuthenticated }) {
         <div className="auth-card">
           <div className="auth-card-heading">
             <div className="auth-card-icon">✦</div>
-            <p className="auth-overline">{mode === "login" ? "WELCOME BACK" : "YOUR WORKSPACE STARTS HERE"}</p>
-            <h2>{mode === "login" ? "Sign in to ResumeAI" : "Create your account"}</h2>
-            <p className="auth-subtitle">{mode === "login" ? "Pick up where your hiring workflow left off." : "A few details and you're ready to screen smarter."}</p>
+            <p className="auth-overline">{mode === "login" ? "WELCOME BACK" : mode === "signup" ? "YOUR WORKSPACE STARTS HERE" : "ACCOUNT RECOVERY"}</p>
+            <h2>{mode === "login" ? "Sign in to ResumeAI" : mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Choose a new password"}</h2>
+            <p className="auth-subtitle">{mode === "login" ? "Pick up where your hiring workflow left off." : mode === "signup" ? "A few details and you're ready to screen smarter." : mode === "forgot" ? "We'll email you a secure, time-limited reset link." : "Choose a new password with at least 8 characters."}</p>
           </div>
 
-          <div className="auth-tabs" role="tablist" aria-label="Account access">
+          {["login", "signup"].includes(mode) && <div className="auth-tabs" role="tablist" aria-label="Account access">
             <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "selected" : ""} onClick={() => { setMode("login"); setError(""); }}>Sign in</button>
             <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "selected" : ""} onClick={() => { setMode("signup"); setError(""); }}>Create account</button>
-          </div>
+          </div>}
 
           <form className="auth-form" onSubmit={submit}>
             {mode === "signup" && (
@@ -102,15 +102,18 @@ function AuthPage({ onAuthenticated }) {
                 <span className="auth-input-wrap"><span>♙</span><input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" minLength={2} maxLength={80} required /></span>
               </label>
             )}
-            <label>Email address
+            {mode !== "reset" && <label>Email address
               <span className="auth-input-wrap"><span>✉</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" maxLength={254} required /></span>
-            </label>
-            <label>Password
-              <span className="auth-input-wrap"><span>⌑</span><input type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 8 characters"} minLength={mode === "signup" ? 8 : undefined} maxLength={128} required /><button className="password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? "Hide" : "Show"}</button></span>
-            </label>
+            </label>}
+            {mode !== "forgot" && <label>Password
+              <span className="auth-input-wrap"><span>⌑</span><input type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 8 characters"} minLength={mode === "login" ? undefined : 8} maxLength={128} required /><button className="password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? "Hide" : "Show"}</button></span>
+            </label>}
             {mode === "signup" && <p className="auth-password-note">Use at least 8 characters. Your password is stored as a salted hash, not plain text.</p>}
+            {mode === "login" && <button type="button" className="password-toggle" onClick={() => { setMode("forgot"); setError(""); }}>Forgot password?</button>}
+            {mode === "reset" && !resetToken && <div className="auth-error" role="alert">This reset link is missing. Request a new password reset email.</div>}
             {error && <div className="auth-error" role="alert">{error}</div>}
-            <button className="auth-submit" type="submit" disabled={loading}>{loading ? <><span className="auth-spinner" /> Please wait…</> : mode === "login" ? "Sign in to workspace  ↗" : "Create my workspace  ↗"}</button>
+            <button className="auth-submit" type="submit" disabled={loading || (mode === "reset" && !resetToken)}>{loading ? <><span className="auth-spinner" /> Please wait…</> : mode === "login" ? "Sign in to workspace  ↗" : mode === "signup" ? "Create my workspace  ↗" : mode === "forgot" ? "Send reset link  ↗" : "Update password  ↗"}</button>
+            {["forgot", "reset"].includes(mode) && <button type="button" className="password-toggle" onClick={() => { setMode("login"); setError(""); setPassword(""); window.history.replaceState({}, "", window.location.pathname); }}>Back to sign in</button>}
           </form>
 
           <div className="auth-card-footer"><span className="auth-footer-lock">⛨</span><span>Your screening history is private to your account.</span></div>
