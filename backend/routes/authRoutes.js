@@ -91,6 +91,92 @@ router.post("/login", async (req, res) => {
   }
 });
 
+
+router.post("/forgot-password", async (req, res) => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 254) {
+    return res.status(400).json({ status: "error", message: "Enter a valid email address." });
+  }
+
+  try {
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.json({ status: "success", message: "If an account exists for that email, a reset link will be sent." });
+    }
+
+    if (!process.env.RESEND_API_KEY || !process.env.PASSWORD_RESET_FROM || !process.env.APP_URL) {
+      console.error("Password reset email is not configured.");
+      return res.status(503).json({ status: "error", message: "Password recovery is temporarily unavailable. Please contact the workspace administrator." });
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    user.passwordResetTokenHash = crypto.createHash("sha256").update(resetToken).digest("hex");
+    user.passwordResetExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
+    await user.save();
+
+    const resetUrl = new URL("/", process.env.APP_URL);
+    resetUrl.searchParams.set("resetToken", resetToken);
+    const emailResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: process.env.PASSWORD_RESET_FROM,
+        to: [user.email],
+        subject: "Reset your ResumeAI password",
+        html: `<p>We received a request to reset your ResumeAI password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`
+      })
+    });
+
+    if (!emailResponse.ok) {
+      user.passwordResetTokenHash = undefined;
+      user.passwordResetExpiresAt = undefined;
+      await user.save();
+      console.error("Password reset email provider returned:", emailResponse.status);
+      return res.status(502).json({ status: "error", message: "We couldn't send the reset email. Please try again later." });
+    }
+
+    return res.json({ status: "success", message: "If an account exists for that email, a reset link will be sent." });
+  } catch (error) {
+    console.error("Password reset request error:", error.message);
+    return res.status(500).json({ status: "error", message: "Unable to process your request right now." });
+  }
+});
+
+router.post("/reset-password", async (req, res) => {
+  const token = String(req.body?.token || "");
+  const password = String(req.body?.password || "");
+  if (!/^[a-f\\d]{64}$/i.test(token) || password.length < 8 || password.length > 128) {
+    return res.status(400).json({ status: "error", message: "The reset link or new password is invalid." });
+  }
+
+  try {
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({
+      passwordResetTokenHash: tokenHash,
+      passwordResetExpiresAt: { $gt: new Date() }
+    }).select("+passwordResetTokenHash +passwordResetExpiresAt");
+
+    if (!user) {
+      return res.status(400).json({ status: "error", message: "This password reset link is invalid or has expired. Request a new one." });
+    }
+
+    const salt = crypto.randomBytes(16).toString("hex");
+    user.passwordSalt = salt;
+    user.passwordHash = await hashPassword(password, salt);
+    user.passwordResetTokenHash = undefined;
+    user.passwordResetExpiresAt = undefined;
+    await user.save();
+
+    return res.json({ status: "success", message: "Your password has been reset. You can now sign in." });
+  } catch (error) {
+    console.error("Password reset error:", error.message);
+    return res.status(500).json({ status: "error", message: "Unable to reset your password right now." });
+  }
+});
+
 router.get("/me", authenticateToken, (req, res) => {
   res.json({ status: "success", user: { id: req.user.userId, name: req.user.name, email: req.user.email } });
 });
