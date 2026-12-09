@@ -148,7 +148,7 @@ router.post("/forgot-password", async (req, res) => {
 router.post("/reset-password", async (req, res) => {
   const token = String(req.body?.token || "");
   const password = String(req.body?.password || "");
-  if (!/^[a-f\\d]{64}$/i.test(token) || password.length < 8 || password.length > 128) {
+  if (!/^[a-f\d]{64}$/i.test(token) || password.length < 8 || password.length > 128) {
     return res.status(400).json({ status: "error", message: "The reset link or new password is invalid." });
   }
 
