@@ -2,7 +2,8 @@ import { useState } from "react";
 import api from "../services/session";
 
 function AuthPage({ onAuthenticated }) {
-  const [mode, setMode] = useState("login");
+  const [mode, setMode] = useState(() => new URLSearchParams(window.location.search).has("resetToken") ? "reset" : "login");
+  const [resetToken] = useState(() => new URLSearchParams(window.location.search).get("resetToken") || "");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,10 +16,23 @@ function AuthPage({ onAuthenticated }) {
     setError("");
     setLoading(true);
     try {
+      if (mode === "forgot") {
+        const response = await api.post("/auth/forgot-password", { email: email.trim().toLowerCase() });
+        setError(response.data.message || "If an account exists, a reset link will be sent.");
+        return;
+      }
+      if (mode === "reset") {
+        const response = await api.post("/auth/reset-password", { token: resetToken, password });
+        window.history.replaceState({}, "", window.location.pathname);
+        setMode("login");
+        setPassword("");
+        setError(response.data.message || "Password reset. Please sign in.");
+        return;
+      }
       const endpoint = mode === "signup" ? "/auth/signup" : "/auth/login";
       const response = await api.post(endpoint, {
         ...(mode === "signup" ? { name } : {}),
-        email,
+        email: email.trim().toLowerCase(),
         password
       });
       onAuthenticated(response.data);
