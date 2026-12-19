@@ -23,7 +23,7 @@ function createToken(user) {
   const payload = Buffer.from(JSON.stringify({
     userId: String(user._id),
     email: user.email,
-    exp: Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60)
+    exp: Math.floor(Date.now() / 1000) + 30
   })).toString("base64url");
   const signature = crypto.createHmac("sha256", TOKEN_SECRET()).update(payload).digest("base64url");
   return payload + "." + signature;
