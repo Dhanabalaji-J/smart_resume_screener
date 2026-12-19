@@ -38,7 +38,7 @@ export const saveSession = ({ token, user }) => {
 };
 
 const api = axios.create({
-  baseURL: `${(import.meta.env.VITE_API_URL || "https://smart-resume-screener-ld8v.onrender.com").replace(/\\/$/, "")}/api`,
+  baseURL: `${(import.meta.env.VITE_API_URL || "https://smart-resume-screener-ld8v.onrender.com").replace(/\/$/, "")}/api`,
   timeout: 60000
 });
 
