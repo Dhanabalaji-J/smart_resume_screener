@@ -1999,3 +1999,13 @@ textarea:focus, .form-group input:not([type="file"]):focus, .form-group select:f
   .ray-messages { padding: 12px 11px; }
   .ray-welcome { padding: 8px 5px 14px; }
 }
+
+
+/* RS auth refresh and session verification state */
+.auth-brand-mark { font-size: 16px; font-weight: 900; letter-spacing: -1px; }
+.auth-overline { color: #a99aff; }
+.auth-checking { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 12px; color: #d9dcf4; background: #0c0f1f; font-size: 13px; }
+.auth-form button:focus-visible, .auth-tabs button:focus-visible, .auth-brand:focus-visible { outline: 2px solid #b6a4ff; outline-offset: 3px; }
+.auth-input-wrap { min-height: 50px; }
+.auth-submit { min-height: 50px; }
+@media (max-width: 480px) { .auth-brand { font-size: 17px; } .auth-brand-mark { width: 40px; height: 40px; } }
