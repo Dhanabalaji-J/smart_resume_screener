@@ -8,8 +8,8 @@ function Navbar({ activeSection, onNavigate, user, onLogout, onClearData, onDele
   return (
     <header className="topbar">
       <a className="topbar-brand" href="#dashboard" onClick={(event) => { event.preventDefault(); navigate("dashboard"); }}>
-        <span className="topbar-mark">✦</span>
-        <span className="topbar-brand-copy">Resume<span>AI</span><small>SMART SCREENING</small></span>
+        <span className="topbar-mark">RS</span>
+        <span className="topbar-brand-copy">Resume<span>Screener</span><small>SMART SCREENING</small></span>
       </a>
       <button className="mobile-nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)}>{mobileOpen ? "×" : "☰"}</button>
       <nav className={`topbar-links ${mobileOpen ? "mobile-open" : ""}`} aria-label="Main navigation">
