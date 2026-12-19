@@ -44,6 +44,21 @@ function App() {
             .finally(() => { if (active) setAuthChecking(false); });
         return () => { active = false; };
     }, []);
+    useEffect(() => {
+        if (!sessionToken) return undefined;
+        const expiryTimer = window.setTimeout(() => {
+            clearSession();
+            setSessionToken(null);
+            setUser(null);
+            setCandidates([]);
+            setAnalysisResult(null);
+            setSelectedCandidate(null);
+            setCurrentResume(null);
+            setCurrentJobDescription("");
+        }, 30 * 1000);
+        return () => window.clearTimeout(expiryTimer);
+    }, [sessionToken]);
+
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historyError, setHistoryError] = useState("");
 
