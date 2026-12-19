@@ -48,9 +48,9 @@ function AuthPage({ onAuthenticated }) {
       <div className="auth-background-glow glow-a" />
       <div className="auth-background-glow glow-b" />
       <header className="auth-brandbar">
-        <a className="auth-brand" href="/" aria-label="ResumeAI home">
-          <span className="auth-brand-mark">✦</span>
-          <span>Resume<span>AI</span><small>SMART SCREENING</small></span>
+        <a className="auth-brand" href="/" aria-label="Resume Screener home">
+          <span className="auth-brand-mark">RS</span>
+          <span>Resume<span>Screener</span><small>SMART SCREENING</small></span>
         </a>
         <span className="auth-secure"><span /> Private workspace</span>
       </header>
@@ -86,8 +86,8 @@ function AuthPage({ onAuthenticated }) {
         <div className="auth-card">
           <div className="auth-card-heading">
             <div className="auth-card-icon">✦</div>
-            <p className="auth-overline">{mode === "login" ? "WELCOME BACK" : mode === "signup" ? "YOUR WORKSPACE STARTS HERE" : "ACCOUNT RECOVERY"}</p>
-            <h2>{mode === "login" ? "Sign in to ResumeAI" : mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Choose a new password"}</h2>
+            <p className="auth-overline">{mode === "login" ? "SECURE WORKSPACE ACCESS" : mode === "signup" ? "YOUR WORKSPACE STARTS HERE" : "ACCOUNT RECOVERY"}</p>
+            <h2>{mode === "login" ? "Sign in to Resume Screener" : mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Choose a new password"}</h2>
             <p className="auth-subtitle">{mode === "login" ? "Pick up where your hiring workflow left off." : mode === "signup" ? "A few details and you're ready to screen smarter." : mode === "forgot" ? "We'll email you a secure, time-limited reset link." : "Choose a new password with at least 8 characters."}</p>
           </div>
 
@@ -119,7 +119,7 @@ function AuthPage({ onAuthenticated }) {
           <div className="auth-card-footer"><span className="auth-footer-lock">⛨</span><span>Your screening history is private to your account.</span></div>
         </div>
       </section>
-      <footer className="auth-footer"><span>© {new Date().getFullYear()} ResumeAI</span><span>Thoughtful tools for better hiring</span></footer>
+      <footer className="auth-footer"><span>© {new Date().getFullYear()} Resume Screener</span><span>Thoughtful tools for better hiring</span></footer>
     </main>
   );
 }
