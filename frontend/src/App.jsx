@@ -15,8 +15,35 @@ import "./App.css";
 
 function App() {
 
-    const [sessionToken, setSessionToken] = useState(() => getToken());
-    const [user, setUser] = useState(() => getUser());
+    const [sessionToken, setSessionToken] = useState(null);
+    const [user, setUser] = useState(null);
+    const [authChecking, setAuthChecking] = useState(true);
+
+    useEffect(() => {
+        let active = true;
+        const token = getToken();
+        const cachedUser = getUser();
+        if (!token || !cachedUser) {
+            clearSession();
+            setAuthChecking(false);
+            return () => { active = false; };
+        }
+        api.get("/auth/me")
+            .then(({ data }) => {
+                if (!active) return;
+                setUser(data.user);
+                setSessionToken(token);
+                saveSession({ token, user: data.user });
+            })
+            .catch(() => {
+                if (!active) return;
+                clearSession();
+                setSessionToken(null);
+                setUser(null);
+            })
+            .finally(() => { if (active) setAuthChecking(false); });
+        return () => { active = false; };
+    }, []);
     const [historyLoading, setHistoryLoading] = useState(false);
     const [historyError, setHistoryError] = useState("");
 
