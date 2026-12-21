@@ -11,6 +11,7 @@ import Analytics from "./components/Analytics";
 import RayAssistant from "./components/RayAssistant";
 
 import "./App.css";
+import "./dashboard-polish.css";
 
 
 function App() {
