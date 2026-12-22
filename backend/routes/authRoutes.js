@@ -133,7 +133,7 @@ router.post("/forgot-password", async (req, res) => {
       secure: true,
       auth: {
         user: gmailUser,
-        pass: gmailAppPassword.replace(/\\s/g, "")
+        pass: gmailAppPassword.replace(/\s/g, "")
       },
       connectionTimeout: 15000,
       greetingTimeout: 15000,
