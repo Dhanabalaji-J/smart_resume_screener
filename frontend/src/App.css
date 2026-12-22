@@ -2454,3 +2454,41 @@ textarea:focus, .form-group input:not([type="file"]):focus, .form-group select:f
   .analytics-cards { grid-template-columns: 1fr; }
   .candidate-score { margin-left: 0; }
 }
+
+
+/* Password recovery feedback */
+.auth-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 13px;
+  border: 1px solid rgba(72, 190, 143, .28);
+  border-radius: 10px;
+  color: #a8efd0;
+  background: rgba(25, 133, 91, .16);
+  font-size: 11px;
+  line-height: 1.65;
+}
+.auth-success::before {
+  content: "✓";
+  display: inline-grid;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  color: #0f4d38;
+  background: #8ee2bd;
+  font-size: 11px;
+  font-weight: 850;
+}
+.auth-error {
+  border-color: rgba(236, 112, 139, .3);
+  color: #ffc1cc;
+  background: rgba(142, 43, 73, .2);
+}
+.password-toggle:focus-visible,
+.auth-submit:focus-visible {
+  outline: 3px solid rgba(170, 155, 255, .45);
+  outline-offset: 3px;
+}

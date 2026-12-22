@@ -99,14 +99,20 @@ router.post("/forgot-password", async (req, res) => {
   }
 
   try {
+    // Check delivery configuration before account lookup so this endpoint does
+    // not reveal whether an email address belongs to a registered account.
+    if (!process.env.RESEND_API_KEY || !process.env.PASSWORD_RESET_FROM || !process.env.APP_URL) {
+      console.error("Password reset email is not configured (RESEND_API_KEY, PASSWORD_RESET_FROM, APP_URL).");
+      return res.status(503).json({
+        status: "error",
+        code: "PASSWORD_RESET_NOT_CONFIGURED",
+        message: "Password recovery is temporarily unavailable. Please try again later or contact the workspace administrator."
+      });
+    }
+
     const user = await User.findOne({ email });
     if (!user) {
       return res.json({ status: "success", message: "If an account exists for that email, a reset link will be sent." });
-    }
-
-    if (!process.env.RESEND_API_KEY || !process.env.PASSWORD_RESET_FROM || !process.env.APP_URL) {
-      console.error("Password reset email is not configured.");
-      return res.status(503).json({ status: "error", message: "Password recovery is temporarily unavailable. Please contact the workspace administrator." });
     }
 
     const resetToken = crypto.randomBytes(32).toString("hex");
@@ -125,8 +131,8 @@ router.post("/forgot-password", async (req, res) => {
       body: JSON.stringify({
         from: process.env.PASSWORD_RESET_FROM,
         to: [user.email],
-        subject: "Reset your ResumeAI password",
-        html: `<p>We received a request to reset your ResumeAI password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`
+        subject: "Reset your Smart Resume Screener password",
+        html: `<p>We received a request to reset your Smart Resume Screener password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`
       })
     });
 
