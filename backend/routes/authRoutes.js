@@ -101,8 +101,12 @@ router.post("/forgot-password", async (req, res) => {
   try {
     // Check delivery configuration before account lookup so this endpoint does
     // not reveal whether an email address belongs to a registered account.
-    if (!process.env.RESEND_API_KEY || !process.env.PASSWORD_RESET_FROM || !process.env.APP_URL) {
-      console.error("Password reset email is not configured (RESEND_API_KEY, PASSWORD_RESET_FROM, APP_URL).");
+    const gmailUser = process.env.GMAIL_USER;
+    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
+    const appUrl = process.env.APP_URL;
+
+    if (!gmailUser || !gmailAppPassword || !appUrl) {
+      console.error("Password reset email is not configured (GMAIL_USER, GMAIL_APP_PASSWORD, APP_URL).");
       return res.status(503).json({
         status: "error",
         code: "PASSWORD_RESET_NOT_CONFIGURED",
@@ -120,28 +124,38 @@ router.post("/forgot-password", async (req, res) => {
     user.passwordResetExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
     await user.save();
 
-    const resetUrl = new URL("/", process.env.APP_URL);
+    const nodemailer = require("nodemailer");
+    const resetUrl = new URL("/", appUrl);
     resetUrl.searchParams.set("resetToken", resetToken);
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json"
+    const transporter = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: gmailUser,
+        pass: gmailAppPassword.replace(/\\s/g, "")
       },
-      body: JSON.stringify({
-        from: process.env.PASSWORD_RESET_FROM,
-        to: [user.email],
-        subject: "Reset your Smart Resume Screener password",
-        html: `<p>We received a request to reset your Smart Resume Screener password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`
-      })
+      connectionTimeout: 15000,
+      greetingTimeout: 15000,
+      socketTimeout: 20000
     });
 
-    if (!emailResponse.ok) {
+    try {
+      await transporter.sendMail({
+        from: { name: "Smart Resume Screener", address: gmailUser },
+        to: user.email,
+        subject: "Reset your Smart Resume Screener password",
+        text: `We received a request to reset your Smart Resume Screener password. Open this link to choose a new password: ${resetUrl.toString()} This link expires in 30 minutes. If you did not request this, you can ignore this email.`,
+        html: `<p>We received a request to reset your Smart Resume Screener password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`
+      });
+    } catch (emailError) {
       user.passwordResetTokenHash = undefined;
       user.passwordResetExpiresAt = undefined;
       await user.save();
-      console.error("Password reset email provider returned:", emailResponse.status);
-      return res.status(502).json({ status: "error", message: "We couldn't send the reset email. Please try again later." });
+      console.error("Password reset email delivery failed:", emailError.code || emailError.message);
+      return res.status(502).json({ status: "error", message: "We couldn't send the reset email. Please check the email service configuration and try again." });
+    } finally {
+      transporter.close();
     }
 
     return res.json({ status: "success", message: "If an account exists for that email, a reset link will be sent." });
