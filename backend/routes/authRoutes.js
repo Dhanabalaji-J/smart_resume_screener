@@ -1,6 +1,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const mongoose = require("mongoose");
+const nodemailer = require("nodemailer");
 const User = require("../models/User");
 const Candidate = require("../models/Candidate");
 const authenticateToken = require("../middleware/authenticateToken");
@@ -114,6 +115,20 @@ router.post("/forgot-password", async (req, res) => {
       });
     }
 
+    try {
+      const parsedAppUrl = new URL(appUrl);
+      if (parsedAppUrl.protocol !== "https:" && parsedAppUrl.protocol !== "http:") {
+        throw new Error("APP_URL must use HTTP or HTTPS.");
+      }
+    } catch (urlError) {
+      console.error("Password reset APP_URL is invalid.");
+      return res.status(503).json({
+        status: "error",
+        code: "PASSWORD_RESET_NOT_CONFIGURED",
+        message: "Password recovery is temporarily unavailable. Please try again later."
+      });
+    }
+
     const user = await User.findOne({ email });
     if (!user) {
       return res.json({ status: "success", message: "If an account exists for that email, a reset link will be sent." });
@@ -124,7 +139,6 @@ router.post("/forgot-password", async (req, res) => {
     user.passwordResetExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
     await user.save();
 
-    const nodemailer = require("nodemailer");
     const resetUrl = new URL("/", appUrl);
     resetUrl.searchParams.set("resetToken", resetToken);
     const transporter = nodemailer.createTransport({
