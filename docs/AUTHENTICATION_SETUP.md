@@ -37,3 +37,18 @@ These deletion actions are permanent. This feature deletes records from the app'
 - `POST /api/job/match` — requires a signed-in account and saves results under that account
 
 The backend uses signed bearer sessions with a seven-day expiry. For production use, also configure request rate limiting and HTTPS (Vercel and Render provide HTTPS on their hosted domains).
+
+
+## Password recovery email setup
+
+The forgot-password form uses the Resend email API. The frontend and backend routes are already implemented, but the backend cannot deliver reset links until these variables are configured on the **Render backend service**:
+
+- `RESEND_API_KEY`: API key created in your Resend account.
+- `PASSWORD_RESET_FROM`: sender identity verified in Resend, for example `Smart Resume Screener <no-reply@your-verified-domain.com>`.
+- `APP_URL`: deployed frontend origin, for example `https://smart-resume-screener-livid.vercel.app` (no path required).
+
+In Render, open the `smart_resume_screener` web service → **Environment** → add the three variables → save. Render will deploy the service with the updated environment. Do not put these values in the frontend or commit them to GitHub.
+
+If the sender domain has not been verified in Resend, delivery will be rejected by the provider. Use a sender address/domain that Resend has approved. Check the Render service logs for provider status if delivery still fails.
+
+The forgot-password endpoint returns a clear temporary-unavailability response when these variables are absent. It intentionally does not reveal whether an email address is registered. Reset links are single-use and expire after 30 minutes.
