@@ -9,16 +9,18 @@ function AuthPage({ onAuthenticated }) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+    setNotice("");
     setLoading(true);
     try {
       if (mode === "forgot") {
         const response = await api.post("/auth/forgot-password", { email: email.trim().toLowerCase() });
-        setError(response.data.message || "If an account exists, a reset link will be sent.");
+        setNotice(response.data.message || "If an account exists, a reset link will be sent.");
         return;
       }
       if (mode === "reset") {
@@ -26,7 +28,7 @@ function AuthPage({ onAuthenticated }) {
         window.history.replaceState({}, "", window.location.pathname);
         setMode("login");
         setPassword("");
-        setError(response.data.message || "Password reset. Please sign in.");
+        setNotice(response.data.message || "Password reset. Please sign in.");
         return;
       }
       const endpoint = mode === "signup" ? "/auth/signup" : "/auth/login";
@@ -92,8 +94,8 @@ function AuthPage({ onAuthenticated }) {
           </div>
 
           {["login", "signup"].includes(mode) && <div className="auth-tabs" role="tablist" aria-label="Account access">
-            <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "selected" : ""} onClick={() => { setMode("login"); setError(""); }}>Sign in</button>
-            <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "selected" : ""} onClick={() => { setMode("signup"); setError(""); }}>Create account</button>
+            <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "selected" : ""} onClick={() => { setMode("login"); setError(""); setNotice(""); }}>Sign in</button>
+            <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "selected" : ""} onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Create account</button>
           </div>}
 
           <form className="auth-form" onSubmit={submit}>
@@ -109,11 +111,12 @@ function AuthPage({ onAuthenticated }) {
               <span className="auth-input-wrap"><span>⌑</span><input type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 8 characters"} minLength={mode === "login" ? undefined : 8} maxLength={128} required /><button className="password-toggle" type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? "Hide" : "Show"}</button></span>
             </label>}
             {mode === "signup" && <p className="auth-password-note">Use at least 8 characters. Your password is stored as a salted hash, not plain text.</p>}
-            {mode === "login" && <button type="button" className="password-toggle" onClick={() => { setMode("forgot"); setError(""); }}>Forgot password?</button>}
+            {mode === "login" && <button type="button" className="password-toggle" onClick={() => { setMode("forgot"); setError(""); setNotice(""); }}>Forgot password?</button>}
             {mode === "reset" && !resetToken && <div className="auth-error" role="alert">This reset link is missing. Request a new password reset email.</div>}
             {error && <div className="auth-error" role="alert">{error}</div>}
+            {notice && <div className="auth-success" role="status" aria-live="polite">{notice}</div>}
             <button className="auth-submit" type="submit" disabled={loading || (mode === "reset" && !resetToken)}>{loading ? <><span className="auth-spinner" /> Please wait…</> : mode === "login" ? "Sign in to workspace  ↗" : mode === "signup" ? "Create my workspace  ↗" : mode === "forgot" ? "Send reset link  ↗" : "Update password  ↗"}</button>
-            {["forgot", "reset"].includes(mode) && <button type="button" className="password-toggle" onClick={() => { setMode("login"); setError(""); setPassword(""); window.history.replaceState({}, "", window.location.pathname); }}>Back to sign in</button>}
+            {["forgot", "reset"].includes(mode) && <button type="button" className="password-toggle" onClick={() => { setMode("login"); setError(""); setNotice(""); setPassword(""); window.history.replaceState({}, "", window.location.pathname); }}>Back to sign in</button>}
           </form>
 
           <div className="auth-card-footer"><span className="auth-footer-lock">⛨</span><span>Your screening history is private to your account.</span></div>
