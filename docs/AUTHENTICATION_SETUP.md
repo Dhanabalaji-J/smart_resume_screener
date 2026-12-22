@@ -41,14 +41,16 @@ The backend uses signed bearer sessions with a seven-day expiry. For production 
 
 ## Password recovery email setup
 
-The forgot-password form uses the Resend email API. The frontend and backend routes are already implemented, but the backend cannot deliver reset links until these variables are configured on the **Render backend service**:
+The forgot-password flow sends reset links through Gmail SMTP using Nodemailer. No custom sending domain is required.
 
-- `RESEND_API_KEY`: API key created in your Resend account.
-- `PASSWORD_RESET_FROM`: sender identity verified in Resend, for example `Smart Resume Screener <no-reply@your-verified-domain.com>`.
-- `APP_URL`: deployed frontend origin, for example `https://smart-resume-screener-livid.vercel.app` (no path required).
+Configure these variables on the **Render backend service** (Dashboard → service → Environment):
 
-In Render, open the `smart_resume_screener` web service → **Environment** → add the three variables → save. Render will deploy the service with the updated environment. Do not put these values in the frontend or commit them to GitHub.
+- `GMAIL_USER`: the Gmail address used to send password-reset messages.
+- `GMAIL_APP_PASSWORD`: a Google App Password for that account (not the normal Google account password).
+- `APP_URL`: deployed frontend origin, e.g. `https://smart-resume-screener-livid.vercel.app` (no path required).
 
-If the sender domain has not been verified in Resend, delivery will be rejected by the provider. Use a sender address/domain that Resend has approved. Check the Render service logs for provider status if delivery still fails.
+To create the app password, enable 2-Step Verification on the Google account, then open Google Account → Security → 2-Step Verification → App passwords. Create an app password for this application and copy it into Render. If App passwords is unavailable, the account or administrator may not permit this feature.
 
-The forgot-password endpoint returns a clear temporary-unavailability response when these variables are absent. It intentionally does not reveal whether an email address is registered. Reset links are single-use and expire after 30 minutes.
+The backend connects to `smtp.gmail.com` over TLS on port `465`. Keep the app password private; never put it in the frontend or commit it to GitHub. Remove obsolete `RESEND_API_KEY` and `PASSWORD_RESET_FROM` variables from Render after switching.
+
+Reset links are single-use and expire after 30 minutes. The endpoint intentionally does not reveal whether an email address is registered.
