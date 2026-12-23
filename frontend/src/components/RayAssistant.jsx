@@ -61,7 +61,7 @@ function RayAssistant({ resume, jobDescription }) {
 
             setMessages([
                 {
-                    role: "ray",
+                    role: "assistant",
                     text:
                         "Please upload a PDF resume."
                 }
@@ -409,7 +409,7 @@ function RayAssistant({ resume, jobDescription }) {
                             }
                         >
 
-                            {message.role === "ray" && (
+                            {message.role === "assistant" && (
 
                                 <div className="ray-avatar">
                                     ✦
