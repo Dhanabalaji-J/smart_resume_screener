@@ -116,7 +116,7 @@ function RayAssistant({ resume, jobDescription }) {
             );
 
 
-            // Clear previous RAY conversation
+            // Clear previous Nexa conversation
 
             setMessages([
                 {
@@ -158,7 +158,7 @@ function RayAssistant({ resume, jobDescription }) {
 
 
     // =========================================
-    // ASK RAY
+    // ASK Nexa
     // =========================================
 
     const askRay = async () => {
@@ -216,7 +216,7 @@ function RayAssistant({ resume, jobDescription }) {
         } catch (error) {
 
             console.error(
-                "RAY error:",
+                "Nexa error:",
                 error
             );
 
@@ -227,7 +227,7 @@ function RayAssistant({ resume, jobDescription }) {
                     role: "ray",
                     text:
                         error.response?.data?.message ||
-                        "Sorry, RAY could not process your question."
+                        "Sorry, Nexa could not process your question."
                 }
             ]);
 
@@ -262,7 +262,7 @@ function RayAssistant({ resume, jobDescription }) {
 
 
     // =========================================
-    // CLOSED RAY
+    // CLOSED Nexa
     // =========================================
 
     if (!open) {
@@ -273,7 +273,7 @@ function RayAssistant({ resume, jobDescription }) {
                 className="ray-button"
                 onClick={() => setOpen(true)}
             >
-                ✦ Ask RAY
+                ✦ Ask Nexa
             </button>
 
         );
@@ -282,7 +282,7 @@ function RayAssistant({ resume, jobDescription }) {
 
 
     // =========================================
-    // RAY UI
+    // Nexa UI
     // =========================================
 
     return (
@@ -296,13 +296,7 @@ function RayAssistant({ resume, jobDescription }) {
 
                 <div>
 
-                    <strong>
-                        ✦ RAY
-                    </strong>
-
-                    <span>
-                        Resume AI Assistant
-                    </span>
+                    <div className="nexa-brand"><span className="nexa-brand-icon">✦</span><div><strong>Nexa</strong><span>Resume intelligence assistant</span></div></div><span className="nexa-online"><i /> Online</span>
 
                 </div>
 
@@ -335,15 +329,11 @@ function RayAssistant({ resume, jobDescription }) {
                         </div>
 
 
-                        <h3>
-                            Hi! I'm RAY
-                        </h3>
+                        <span className="nexa-eyebrow">YOUR RESUME COMPANION</span><h3>Let’s make your resume stand out.</h3>
 
 
                         <p>
-                            Upload your resume and
-                            ask me anything related to
-                            improving it.
+                            I can help you strengthen your profile, identify skill gaps, and prepare for your next opportunity.
                         </p>
 
 
@@ -351,7 +341,7 @@ function RayAssistant({ resume, jobDescription }) {
                             className="ray-upload-welcome"
                         >
 
-                            📎 Upload Resume
+                            ＋ Add your resume (PDF)
 
                             <input
                                 type="file"
@@ -385,7 +375,7 @@ function RayAssistant({ resume, jobDescription }) {
                                     )
                                 }
                             >
-                                Missing skills
+                                Find missing skills
                             </button>
 
 
@@ -396,7 +386,7 @@ function RayAssistant({ resume, jobDescription }) {
                                     )
                                 }
                             >
-                                Improve summary
+                                Rewrite my summary
                             </button>
 
                         </div>
@@ -536,7 +526,7 @@ function RayAssistant({ resume, jobDescription }) {
                     placeholder={
                         uploading
                             ? "Uploading resume..."
-                            : "Ask RAY about your resume..."
+                            : "Message Nexa…"
                     }
                     rows="2"
                     disabled={uploading}
@@ -563,8 +553,7 @@ function RayAssistant({ resume, jobDescription }) {
 
             <div className="ray-disclaimer">
 
-                RAY only answers resume &
-                job-related questions.
+                Nexa focuses on resume, skills, and job-related guidance. AI suggestions should be reviewed before use.
 
             </div>
 
