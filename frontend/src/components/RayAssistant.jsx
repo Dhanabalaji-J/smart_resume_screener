@@ -120,7 +120,7 @@ function RayAssistant({ resume, jobDescription }) {
 
             setMessages([
                 {
-                    role: "ray",
+                    role: "assistant",
                     text:
                         `✓ ${file.name} uploaded successfully. You can now ask me questions about this resume.`
                 }
@@ -138,7 +138,7 @@ function RayAssistant({ resume, jobDescription }) {
             setMessages(prev => [
                 ...prev,
                 {
-                    role: "ray",
+                    role: "assistant",
                     text:
                         error.response?.data?.message ||
                         "Unable to upload and analyze the resume."
@@ -206,7 +206,7 @@ function RayAssistant({ resume, jobDescription }) {
             setMessages(prev => [
                 ...prev,
                 {
-                    role: "ray",
+                    role: "assistant",
                     text:
                         response.data.response
                 }
@@ -224,7 +224,7 @@ function RayAssistant({ resume, jobDescription }) {
             setMessages(prev => [
                 ...prev,
                 {
-                    role: "ray",
+                    role: "assistant",
                     text:
                         error.response?.data?.message ||
                         "Sorry, Nexa could not process your question."
