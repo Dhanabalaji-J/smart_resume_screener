@@ -294,10 +294,9 @@ function RayAssistant({ resume, jobDescription }) {
 
             <div className="ray-header">
 
-                <div>
-
-                    <div className="nexa-brand"><span className="nexa-brand-icon">✦</span><div><strong>Nexa</strong><span>Resume intelligence assistant</span></div></div><span className="nexa-online"><i /> Online</span>
-
+                <div className="nexa-header-copy">
+                    <div className="nexa-brand"><span className="nexa-brand-icon">✦</span><div><strong>Nexa</strong><span>Resume intelligence assistant</span></div></div>
+                    <span className="nexa-online"><i /> Online</span>
                 </div>
 
 
