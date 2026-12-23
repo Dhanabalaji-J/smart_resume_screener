@@ -95,7 +95,7 @@ function App() {
 
 
     // =========================================
-    // RAY CURRENT RESUME
+    // NEXA CURRENT RESUME
     // =========================================
 
     const [currentResume, setCurrentResume] =
@@ -103,7 +103,7 @@ function App() {
 
 
     // =========================================
-    // RAY CURRENT JOB DESCRIPTION
+    // NEXA CURRENT JOB DESCRIPTION
     // =========================================
 
     const [currentJobDescription, setCurrentJobDescription] =
@@ -239,7 +239,7 @@ function App() {
 
     // =========================================
     // NEW SCREENING
-    // CLEAR CURRENT RAY CONTEXT
+    // CLEAR CURRENT NEXA CONTEXT
     // =========================================
 
     const handleNewScreening = () => {
@@ -275,7 +275,7 @@ function App() {
 
 
         // =====================================
-        // SAVE RESUME FOR RAY
+        // SAVE RESUME FOR NEXA
         // =====================================
 
         if (data.resume) {
@@ -288,7 +288,7 @@ function App() {
 
 
         // =====================================
-        // SAVE JOB DESCRIPTION FOR RAY
+        // SAVE JOB DESCRIPTION FOR NEXA
         // =====================================
 
         if (data.jobDescription) {
@@ -708,7 +708,7 @@ function App() {
 
 
             {/* =================================
-                RAY AI ASSISTANT
+                NEXA AI ASSISTANT
             ================================= */}
 
             <RayAssistant
