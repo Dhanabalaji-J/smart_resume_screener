@@ -161,7 +161,7 @@ function RayAssistant({ resume, jobDescription }) {
     // ASK Nexa
     // =========================================
 
-    const askRay = async () => {
+    const askNexa = async () => {
 
         if (!question.trim()) {
             return;
@@ -254,7 +254,7 @@ function RayAssistant({ resume, jobDescription }) {
 
             event.preventDefault();
 
-            askRay();
+            askNexa();
 
         }
 
@@ -535,7 +535,7 @@ function RayAssistant({ resume, jobDescription }) {
                 {/* SEND */}
 
                 <button
-                    onClick={askRay}
+                    onClick={askNexa}
                     disabled={
                         loading ||
                         uploading ||
