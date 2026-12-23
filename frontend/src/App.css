@@ -937,7 +937,7 @@ textarea:focus,
   font-size: 11px;
 }
 
-/* Ray assistant */
+/* Nexa assistant */
 .ray-button {
   position: fixed;
   right: 25px;
@@ -2491,4 +2491,78 @@ textarea:focus, .form-group input:not([type="file"]):focus, .form-group select:f
 .auth-submit:focus-visible {
   outline: 3px solid rgba(170, 155, 255, .45);
   outline-offset: 3px;
+}
+
+
+
+/* Nexa assistant — clear, calm and responsive */
+.nexa-button, .ray-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 21px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(120deg, #4f5edb, #7655df);
+  box-shadow: 0 12px 30px rgba(76, 82, 190, .28);
+  font-size: 13px;
+  font-weight: 750;
+}
+.ray-button::before { content: "✦"; font-size: 17px; }
+.ray-button:hover { transform: translateY(-2px); }
+.ray-chat {
+  width: min(420px, calc(100vw - 28px));
+  height: min(640px, calc(100dvh - 36px));
+  border: 1px solid #e5e8f4;
+  border-radius: 24px;
+  box-shadow: 0 28px 90px rgba(22, 29, 64, .25);
+}
+.ray-header {
+  min-height: 82px;
+  padding: 17px 19px;
+  background: linear-gradient(115deg, #222d57, #414b9e 65%, #6252bd);
+}
+.nexa-header-copy { display:flex; align-items:center; gap:16px; min-width:0; }
+.nexa-brand { display:flex; align-items:center; gap:11px; }
+.nexa-brand-icon {
+  display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px;
+  border:1px solid rgba(255,255,255,.24); border-radius:14px;
+  color:#fff; background:rgba(255,255,255,.15); font-size:21px;
+}
+.nexa-brand strong { display:block; color:#fff; font-size:16px; letter-spacing:-.2px; }
+.nexa-brand span:not(.nexa-brand-icon) { display:block; margin-top:4px; color:rgba(255,255,255,.76); font-size:10px; }
+.nexa-online { display:flex; align-items:center; gap:6px; color:#e5eaff; font-size:10px; white-space:nowrap; }
+.nexa-online i { width:7px; height:7px; border-radius:50%; background:#6ee7b7; box-shadow:0 0 0 4px rgba(110,231,183,.13); }
+.ray-close { width:34px; height:34px; flex:0 0 34px; }
+.ray-messages { padding:20px 17px; background:#f7f8fc; }
+.ray-welcome { max-width:340px; margin:0 auto; padding:26px 8px 18px; }
+.ray-welcome-icon { width:58px; height:58px; border:5px solid #eeefff; border-radius:19px; background:linear-gradient(135deg,#5366df,#8b65e9); box-shadow:0 8px 20px rgba(93,98,208,.18); }
+.nexa-eyebrow { display:block; margin:0 0 9px; color:#747bd1; font-size:9px; font-weight:800; letter-spacing:1.5px; }
+.ray-welcome h3 { max-width:290px; margin:0 auto 9px; color:#1d2742; font-size:21px; line-height:1.3; letter-spacing:-.5px; }
+.ray-welcome p { max-width:290px; margin:0 auto; color:#778198; font-size:12px; line-height:1.75; }
+.ray-upload-welcome { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 15px; margin:17px 0 5px; border:1px solid #dcdfff; border-radius:11px; color:#535fc5; background:#f0f1ff; font-size:11px; font-weight:750; cursor:pointer; }
+.ray-suggestions { gap:8px; margin-top:17px; }
+.ray-suggestions button { min-height:42px; padding:10px 13px; border-color:#e4e7f1; border-radius:12px; color:#47536d; background:#fff; font-size:11px; font-weight:600; }
+.ray-suggestions button::after { content:"↗"; float:right; color:#858de0; }
+.ray-message { max-width:94%; gap:8px; margin-bottom:13px; }
+.ray-message-text { padding:12px 14px; border-radius:14px; font-size:12px; line-height:1.75; }
+.ray-message.user .ray-message-text { background:linear-gradient(135deg,#5867d7,#795be0); }
+.ray-message.assistant .ray-message-text { border-color:#e6e9f2; color:#3e4a64; background:#fff; }
+.ray-avatar { width:30px; height:30px; flex-basis:30px; border-radius:10px; background:linear-gradient(135deg,#5366df,#8b65e9); }
+.ray-resume-indicator { display:flex; align-items:center; gap:10px; padding:10px 14px; border-top:1px solid #edf0f6; background:#fff; }
+.ray-resume-indicator strong { display:block; color:#34405a; font-size:11px; }
+.ray-resume-indicator small { display:block; margin-top:3px; color:#8993a8; font-size:10px; }
+.ray-input-area { align-items:flex-end; gap:8px; padding:12px 13px 10px; border-top:1px solid #edf0f6; }
+.ray-input-area textarea { min-height:44px; max-height:110px; padding:12px; border-color:#e0e4ef; border-radius:13px; color:#26324c; font-size:12px; }
+.ray-input-area textarea:focus { border-color:#8a91e8; box-shadow:0 0 0 3px rgba(111,119,220,.1); }
+.ray-attach-button { display:grid; place-items:center; width:40px; height:42px; flex:0 0 40px; border:1px solid #e3e6f0; border-radius:12px; color:#68738b; background:#fff; cursor:pointer; }
+.ray-input-area button { height:42px; width:42px; flex-basis:42px; border-radius:12px; background:linear-gradient(135deg,#5366df,#795be0); }
+.ray-disclaimer { padding:7px 12px 11px; color:#9aa3b4; background:#fff; font-size:9px; line-height:1.5; }
+@media(max-width:560px) {
+ .ray-chat { right:8px; bottom:8px; width:calc(100vw - 16px); height:calc(100dvh - 16px); border-radius:20px; }
+ .nexa-header-copy { gap:9px; }
+ .nexa-brand span:not(.nexa-brand-icon) { font-size:9px; }
+ .nexa-online { font-size:9px; }
 }
