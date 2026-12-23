@@ -41,16 +41,14 @@ The backend uses signed bearer sessions with a seven-day expiry. For production 
 
 ## Password recovery email setup
 
-The forgot-password flow sends reset links through Gmail SMTP using Nodemailer. No custom sending domain is required.
+The forgot-password flow sends single-use reset links through the Brevo transactional email API over HTTPS. A custom sending domain is not required for initial testing when using a verified sender address.
 
 Configure these variables on the **Render backend service** (Dashboard → service → Environment):
 
-- `GMAIL_USER`: the Gmail address used to send password-reset messages.
-- `GMAIL_APP_PASSWORD`: a Google App Password for that account (not the normal Google account password).
+- `BREVO_API_KEY`: a Brevo API key with **Transactional email → All** permission.
+- `BREVO_SENDER_EMAIL`: the exact sender email address verified in Brevo.
 - `APP_URL`: deployed frontend origin, e.g. `https://smart-resume-screener-livid.vercel.app` (no path required).
 
-To create the app password, enable 2-Step Verification on the Google account, then open Google Account → Security → 2-Step Verification → App passwords. Create an app password for this application and copy it into Render. If App passwords is unavailable, the account or administrator may not permit this feature.
+For backward compatibility during migration, the backend temporarily falls back to the existing `GMAIL_USER` value when `BREVO_SENDER_EMAIL` is not set. Set `BREVO_SENDER_EMAIL` explicitly in Render, then remove the obsolete `GMAIL_USER` and `GMAIL_APP_PASSWORD` variables after confirming delivery. Never commit API keys or email credentials.
 
-The backend connects to `smtp.gmail.com` over TLS on port `465`. Keep the app password private; never put it in the frontend or commit it to GitHub. Remove obsolete `RESEND_API_KEY` and `PASSWORD_RESET_FROM` variables from Render after switching.
-
-Reset links are single-use and expire after 30 minutes. The endpoint intentionally does not reveal whether an email address is registered.
+The backend calls `https://api.brevo.com/v3/smtp/email` using HTTPS; it does not use SMTP ports. Reset links are single-use and expire after 30 minutes. The endpoint intentionally does not reveal whether an email address is registered.

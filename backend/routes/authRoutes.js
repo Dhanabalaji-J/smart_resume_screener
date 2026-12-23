@@ -1,7 +1,6 @@
 const express = require("express");
 const crypto = require("crypto");
 const mongoose = require("mongoose");
-const nodemailer = require("nodemailer");
 const User = require("../models/User");
 const Candidate = require("../models/Candidate");
 const authenticateToken = require("../middleware/authenticateToken");
@@ -100,14 +99,14 @@ router.post("/forgot-password", async (req, res) => {
   }
 
   try {
-    // Check delivery configuration before account lookup so this endpoint does
-    // not reveal whether an email address belongs to a registered account.
-    const gmailUser = process.env.GMAIL_USER;
-    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
+    // Validate delivery configuration before account lookup to avoid revealing
+    // whether an email address belongs to a registered account.
+    const brevoApiKey = process.env.BREVO_API_KEY;
+    const senderEmail = process.env.BREVO_SENDER_EMAIL || process.env.GMAIL_USER;
     const appUrl = process.env.APP_URL;
 
-    if (!gmailUser || !gmailAppPassword || !appUrl) {
-      console.error("Password reset email is not configured (GMAIL_USER, GMAIL_APP_PASSWORD, APP_URL).");
+    if (!brevoApiKey || !senderEmail || !appUrl) {
+      console.error("Password reset email is not configured (BREVO_API_KEY, BREVO_SENDER_EMAIL, APP_URL).");
       return res.status(503).json({
         status: "error",
         code: "PASSWORD_RESET_NOT_CONFIGURED",
@@ -120,8 +119,11 @@ router.post("/forgot-password", async (req, res) => {
       if (parsedAppUrl.protocol !== "https:" && parsedAppUrl.protocol !== "http:") {
         throw new Error("APP_URL must use HTTP or HTTPS.");
       }
-    } catch (urlError) {
-      console.error("Password reset APP_URL is invalid.");
+      if (!EMAIL_RE.test(senderEmail)) {
+        throw new Error("BREVO_SENDER_EMAIL must be a valid email address.");
+      }
+    } catch (configError) {
+      console.error("Password reset email configuration is invalid:", configError.message);
       return res.status(503).json({
         status: "error",
         code: "PASSWORD_RESET_NOT_CONFIGURED",
@@ -141,35 +143,36 @@ router.post("/forgot-password", async (req, res) => {
 
     const resetUrl = new URL("/", appUrl);
     resetUrl.searchParams.set("resetToken", resetToken);
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: {
-        user: gmailUser,
-        pass: gmailAppPassword.replace(/\s/g, "")
-      },
-      connectionTimeout: 15000,
-      greetingTimeout: 15000,
-      socketTimeout: 20000
-    });
 
     try {
-      await transporter.sendMail({
-        from: { name: "Smart Resume Screener", address: gmailUser },
-        to: user.email,
-        subject: "Reset your Smart Resume Screener password",
-        text: `We received a request to reset your Smart Resume Screener password. Open this link to choose a new password: ${resetUrl.toString()} This link expires in 30 minutes. If you did not request this, you can ignore this email.`,
-        html: `<p>We received a request to reset your Smart Resume Screener password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`
+      const emailResponse = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "accept": "application/json",
+          "api-key": brevoApiKey,
+          "content-type": "application/json"
+        },
+        body: JSON.stringify({
+          sender: { name: "Smart Resume Screener", email: senderEmail },
+          to: [{ email: user.email }],
+          subject: "Reset your Smart Resume Screener password",
+          textContent: `We received a request to reset your Smart Resume Screener password. Open this link to choose a new password: ${resetUrl.toString()} This link expires in 30 minutes. If you did not request this, you can ignore this email.`,
+          htmlContent: `<p>We received a request to reset your Smart Resume Screener password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`
+        }),
+        signal: AbortSignal.timeout(15000)
       });
+
+      if (!emailResponse.ok) {
+        const responseText = await emailResponse.text();
+        console.error("Brevo password reset email failed:", emailResponse.status, responseText.slice(0, 500));
+        throw new Error(`Brevo API returned HTTP ${emailResponse.status}`);
+      }
     } catch (emailError) {
       user.passwordResetTokenHash = undefined;
       user.passwordResetExpiresAt = undefined;
       await user.save();
-      console.error("Password reset email delivery failed:", emailError.code || emailError.message);
+      console.error("Password reset email delivery failed:", emailError.message);
       return res.status(502).json({ status: "error", message: "We couldn't send the reset email. Please check the email service configuration and try again." });
-    } finally {
-      transporter.close();
     }
 
     return res.json({ status: "success", message: "If an account exists for that email, a reset link will be sent." });
