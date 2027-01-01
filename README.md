@@ -1,87 +1,123 @@
 # Smart Resume Screener
 
-Smart Resume Screener is an intelligence tool for the hiring process that looks at resumes and job descriptions to check if people are a good fit what skills they have, what experience they bring and what education they have.
+Smart Resume Screener is an AI-assisted hiring tool that extracts information from PDF resumes and compares candidate profiles with a supplied job description. It uses Google Gemini to produce a match assessment and stores screening history in MongoDB.
 
-The system uses Google Gemini AI to create match scores find out what skills are missing give advice that helps with the application tracking system and has RAY, an intelligence helper that focuses on making resumes better and finding the right jobs.
+<p align="center">
+  <a href="https://resumescreenerlive.vercel.app/">Live application</a> ·
+  <a href="https://github.com/Dhanabalaji-J/smart_resume_screener">Source code</a>
+</p>
 
----
+## Architecture
+
+The workflow accepts a PDF resume, extracts its text, parses candidate details and sends the resume profile together with the job description to the Gemini-powered matching service.
+
+![Smart Resume Screener architecture](https://github.com/user-attachments/assets/5588a3cc-e3a9-4304-a909-40e9505f247f)
 
 ## Features
 
-- Upload resumes in PDF format
+- Upload PDF resumes (up to 5 MB per upload).
+- Extract text from uploaded PDF files and parse resume details.
+- Submit a job description for comparison.
+- Generate an AI match score and matching/missing skill analysis.
+- Review experience and education relevance in the screening result.
+- Save candidate screening records in MongoDB.
+- Browse account-specific candidate screening history.
+- Use RAY, the resume-focused AI assistant, for contextual questions.
+- View candidate information and screening analytics in the dashboard.
+- Authenticate users and protect candidate history and assistant routes.
 
-- Automatically read information from the resume
+## Technology stack
 
-- Type in a job description
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, Vite, JavaScript, Axios |
+| Backend | Node.js, Express 5 |
+| AI | Google Gemini via `@google/genai` |
+| Resume processing | Multer, `pdf-parse` |
+| Database | MongoDB, Mongoose |
+| Authentication | Token-based authentication |
 
-- Check the resume against the job needs using Gemini AI
+## Repository structure
 
-- Create a match score from 1 to 10
+```text
+smart_resume_screener/
+├── frontend/             # React + Vite application
+│   └── src/
+│       ├── components/   # Auth, screening, dashboard and RAY UI
+│       └── services/     # Frontend API/session handling
+├── backend/              # Express API
+│   ├── config/           # Database configuration
+│   ├── middleware/       # Authentication
+│   ├── models/           # MongoDB models
+│   ├── routes/           # Auth, resume, job, candidates and RAY routes
+│   └── services/         # PDF parsing and Gemini services
+├── docs/
+└── docker-compose.yml
+```
 
-- Find the skills that match
+## Local setup
 
-- Find the skills that are missing
+**Prerequisites:** Node.js, npm, MongoDB and a Google Gemini API key.
 
-- Look at how experience fits
+### 1. Configure the backend
 
-- Look at how well education fits
+```bash
+cd backend
+npm install
+```
 
-- Create a reason why a candidate is suitable using AI
+Copy `.env.example` to `.env` and configure:
 
-- Dashboard for screening candidates
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+GEMINI_API_KEY=your_gemini_api_key
+AUTH_TOKEN_SECRET=replace_with_a_long_random_secret
+BREVO_API_KEY=your_brevo_api_key
+BREVO_SENDER_EMAIL=your_verified_sender_email
+APP_URL=http://localhost:5173
+```
 
-- Analytics for candidates
+Brevo values are used for password-recovery email delivery. Configure a verified sender in Brevo if you enable that workflow. Never commit API keys or credentials.
 
-- Keep candidate analysis in MongoDB
+Start the backend:
 
-- RAY AI helper for resumes
+```bash
+npm start
+```
 
-- Suggestions for improving the resume for the application tracking system
+### 2. Start the frontend
 
-- Advice on how to make the resume better
+Open another terminal:
 
-- Show candidates, in the current session
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-- Interface that works on all devices
+Open the local URL printed by Vite. Configure the frontend API base URL for your local backend using the setting supported by the frontend service module.
 
----
+## API route groups
 
-## Technology Stack
+The backend mounts these routes:
 
-### Frontend
+- `/api/auth` — account authentication and account actions.
+- `/api/resume` — PDF resume upload and extraction.
+- `/api/job` — job-description and resume matching operations.
+- `/api/candidates` — authenticated candidate history.
+- `/api/ray` — authenticated RAY assistant chat.
 
-- React.js
+## Deployment
 
-- JavaScript
+- Frontend: [Vercel](https://resumescreenerlive.vercel.app/)
+- Backend: [Render](https://smart-resume-screener-ld8v.onrender.com/)
+- Configure database, Gemini and email credentials as backend environment variables. Do not expose server secrets in frontend code.
 
-- HTML5
+## Important
 
-- CSS3
+AI-generated match scores and screening explanations are decision-support outputs, not definitive hiring decisions. Review the original resume and evaluate candidates fairly; do not use automated results as the sole basis for employment decisions.
 
-- Axios
+## Author
 
-- Vite
-
-### Backend
-
-- Node.js
-
-- Express.js
-
-- REST API
-
-- Multer
-
-- Resume PDF Parser
-
-### Database
-
-- MongoDB
-
-- Mongoose
-## ARCHITECTURE DIAGRAM
-
-The system follows a simple AI-powered resume screening workflow:
-
-![Smart Resume Screener Architecture](https://github.com/user-attachments/assets/5588a3cc-e3a9-4304-a909-40e9505f247f)
-
+Dhanabalaji J
